@@ -1,0 +1,19 @@
+spring:
+  ai:
+    openai:
+      api-key: sk-your-real-key
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-v4-flash
+
+app:
+  llm:
+    mock-enabled: false
+  agent:
+    product-rec:
+      llm-rerank-enabled: false
+    user-profile:
+      llm-enabled: false
+    marketing-copy:
+      llm-enabled: false

@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/multi_agent_ecommerce}
+    username: ${DB_USERNAME:ecommerce}
+    password: ${DB_PASSWORD:ecommerce}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/postgresql/migration
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+app:
+  rag:
+    embedding:
+      provider: ${ECOM_RAG_EMBEDDING_PROVIDER:local}
+      dimensions: ${ECOM_RAG_EMBEDDING_DIMENSIONS:1536}
+    vector-store:
+      provider: pgvector
+    retrieval:
+      mode: ${ECOM_RAG_RETRIEVAL_MODE:hybrid}
+      keyword-weight: ${ECOM_RAG_KEYWORD_WEIGHT:1.0}
+      vector-weight: ${ECOM_RAG_VECTOR_WEIGHT:8.0}

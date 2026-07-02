@@ -1,0 +1,15 @@
+.git
+.github
+.idea
+.m2
+target
+data
+*.iml
+*.log
+*.tmp
+.env
+.env.*
+src/main/resources/application-local.yml
+README.md
+monitoring
+compose*.yml

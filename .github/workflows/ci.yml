@@ -1,0 +1,46 @@
+name: Java CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Make Maven Wrapper executable
+        run: chmod +x mvnw
+
+      - name: Run tests
+        run: ./mvnw --batch-mode test
+
+      - name: Validate production guardrails
+        run: ./mvnw --batch-mode -Dtest=ProductionConfigValidatorTest test
+
+      - name: Run PostgreSQL pgvector migration integration test
+        run: ./mvnw --batch-mode -Dtest=PgVectorFlywayMigrationIT test
+
+      - name: Validate Docker Compose config
+        env:
+          DB_PASSWORD: ci-db-password
+          ECOM_API_KEYS: ci-admin-key
+          ECOM_LLM_API_KEY: ci-llm-key
+          ECOM_RAG_EMBEDDING_API_KEY: ci-embedding-key
+        run: docker compose -f compose.yml -f compose.observability.yml config
+
+      - name: Build Docker image
+        run: docker build -t multi-agent-ecommerce:${{ github.sha }} .

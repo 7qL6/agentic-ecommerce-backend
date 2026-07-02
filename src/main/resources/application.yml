@@ -1,0 +1,126 @@
+spring:
+  application:
+    name: multi-agent-ecommerce
+  profiles:
+    default: dev
+  mvc:
+    webjars-path-pattern: /webjars
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    openai:
+      api-key: ${ECOM_LLM_API_KEY:your_api_key_here}
+      base-url: ${ECOM_LLM_BASE_URL:https://api.minimax.chat/v1}
+      chat:
+        options:
+          model: ${ECOM_LLM_MODEL:MiniMax-M1}
+          temperature: 0.7
+
+server:
+  port: 8080
+  shutdown: graceful
+
+app:
+  llm:
+    mock-enabled: true
+  mcp:
+    enabled: true
+    gateway-url: ${ECOM_MCP_GATEWAY_URL:}
+    tools: ${ECOM_MCP_TOOLS:mcp_order_lookup,mcp_inventory_query,mcp_promotion_query,mcp_customer_ticket,mcp_web_search}
+    output-sanitizer:
+      enabled: ${ECOM_MCP_OUTPUT_SANITIZER_ENABLED:true}
+      max-string-chars: ${ECOM_MCP_OUTPUT_MAX_STRING_CHARS:1000}
+    stdio:
+      enabled: ${ECOM_MCP_STDIO_ENABLED:false}
+      command: ${ECOM_MCP_STDIO_COMMAND:}
+      args: ${ECOM_MCP_STDIO_ARGS:}
+      servers: ${ECOM_MCP_STDIO_SERVERS:}
+      request-timeout-ms: ${ECOM_MCP_STDIO_TIMEOUT_MS:5000}
+      schema-cache-ttl-ms: ${ECOM_MCP_STDIO_SCHEMA_CACHE_TTL_MS:30000}
+  tool-policy:
+    allowed-tools: ${ECOM_ALLOWED_TOOLS:*}
+    denied-tools: ${ECOM_DENIED_TOOLS:}
+    admin-roles: ${ECOM_ADMIN_ROLES:admin}
+    role-policies: ${ECOM_TOOL_ROLE_POLICIES:user:mcp_inventory_query|mcp_promotion_query|mcp_web_search;support:mcp_order_lookup|mcp_customer_ticket|mcp_inventory_query|mcp_promotion_query|mcp_web_search;admin:*}
+  security:
+    enabled: ${ECOM_SECURITY_ENABLED:false}
+    api-keys: ${ECOM_API_KEYS:}
+    admin-roles: ${ECOM_ADMIN_ROLES:admin}
+    public-prefixes: ${ECOM_PUBLIC_PREFIXES:/api/v1/health,/actuator/health,/swagger-ui,/webjars,/v3/api-docs}
+    admin-prefixes: ${ECOM_ADMIN_PREFIXES:/api/v1/tool-audits,/api/v1/observability,/api/v1/operation-traces,/api/v1/mcp/health,/actuator}
+    rate-limit:
+      enabled: ${ECOM_RATE_LIMIT_ENABLED:false}
+      default-limit: ${ECOM_RATE_LIMIT_DEFAULT:120}
+      admin-limit: ${ECOM_RATE_LIMIT_ADMIN:60}
+      window-seconds: ${ECOM_RATE_LIMIT_WINDOW_SECONDS:60}
+  rag:
+    vector-store:
+      provider: ${ECOM_RAG_VECTOR_STORE_PROVIDER:memory}
+    embedding:
+      provider: ${ECOM_RAG_EMBEDDING_PROVIDER:local}
+      base-url: ${ECOM_RAG_EMBEDDING_BASE_URL:${ECOM_LLM_BASE_URL:https://api.openai.com/v1}}
+      api-key: ${ECOM_RAG_EMBEDDING_API_KEY:${ECOM_LLM_API_KEY:}}
+      model: ${ECOM_RAG_EMBEDDING_MODEL:text-embedding-3-small}
+      fallback-enabled: ${ECOM_RAG_EMBEDDING_FALLBACK_ENABLED:true}
+      dimensions: ${ECOM_RAG_EMBEDDING_DIMENSIONS:64}
+    retrieval:
+      mode: ${ECOM_RAG_RETRIEVAL_MODE:hybrid}
+      keyword-weight: ${ECOM_RAG_KEYWORD_WEIGHT:1.0}
+      vector-weight: ${ECOM_RAG_VECTOR_WEIGHT:6.0}
+    ingestion:
+      max-chunk-chars: ${ECOM_RAG_INGESTION_MAX_CHUNK_CHARS:700}
+    cross-encoder:
+      enabled: true
+      endpoint-url: ${ECOM_RERANK_ENDPOINT_URL:}
+      mode: ${ECOM_RERANK_MODE:auto}
+      remote-timeout-ms: ${ECOM_RERANK_TIMEOUT_MS:3000}
+      remote-weight: ${ECOM_RERANK_REMOTE_WEIGHT:1.0}
+    faithfulness:
+      enabled: ${ECOM_RAG_FAITHFULNESS_ENABLED:true}
+      strict: ${ECOM_RAG_FAITHFULNESS_STRICT:false}
+      min-overlap-ratio: ${ECOM_RAG_FAITHFULNESS_MIN_OVERLAP:0.08}
+  agent:
+    core-pool-size: 4
+    max-pool-size: 8
+    queue-capacity: 100
+    user-profile:
+      llm-enabled: false
+    product-rec:
+      llm-rerank-enabled: false
+    marketing-copy:
+      llm-enabled: false
+      llm-product-threshold: 2
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: multi-agent-ecommerce
+    description: Internship-ready multi-agent recommendation service
+    java-version: 17
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} [requestId=%X{requestId:-N/A}] [subjectId=%X{subjectId:-anonymous}] [role=%X{role:-anonymous}] [tenantId=%X{tenantId:-N/A}] [workflowId=%X{orchestratorRequestId:-N/A}] - %msg%n"

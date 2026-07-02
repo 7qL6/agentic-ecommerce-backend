@@ -1,0 +1,56 @@
+groups:
+  - name: multi-agent-ecommerce
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="multi-agent-ecommerce"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Multi-agent ecommerce service is down"
+          description: "Prometheus cannot scrape the application actuator endpoint."
+
+      - alert: HighToolErrorRate
+        expr: sum(rate(ecommerce_tool_calls_total{status="ERROR"}[5m])) / clamp_min(sum(rate(ecommerce_tool_calls_total[5m])), 1) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High MCP/tool error rate"
+          description: "More than 10% of tool calls failed during the last 5 minutes."
+
+      - alert: HighOperationErrorRate
+        expr: sum(rate(ecommerce_operation_spans_total{status="ERROR"}[5m])) / clamp_min(sum(rate(ecommerce_operation_spans_total[5m])), 1) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High internal operation error rate"
+          description: "More than 5% of traced operations failed during the last 5 minutes."
+
+      - alert: SlowMcpToolsP95
+        expr: histogram_quantile(0.95, sum(rate(ecommerce_tool_latency_seconds_bucket[5m])) by (le, tool)) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow MCP/tool latency p95"
+          description: "Tool {{ $labels.tool }} p95 latency is above 2 seconds."
+
+      - alert: SlowOperationsP95
+        expr: histogram_quantile(0.95, sum(rate(ecommerce_operation_latency_seconds_bucket[5m])) by (le, component, operation)) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow internal operation p95"
+          description: "{{ $labels.component }}/{{ $labels.operation }} p95 latency is above 2 seconds."
+
+      - alert: LowEvaluationScore
+        expr: ecommerce_evaluation_score < 0.7
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low evaluation score"
+          description: "Evaluation {{ $labels.type }} score is below 0.7."

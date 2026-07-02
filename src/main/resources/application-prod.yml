@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/multi_agent_ecommerce}
+    username: ${DB_USERNAME:ecommerce}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/postgresql/migration
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+app:
+  llm:
+    mock-enabled: false
+  readiness:
+    enforce-prod: ${ECOM_ENFORCE_PROD_READINESS:true}
+  security:
+    enabled: ${ECOM_SECURITY_ENABLED:true}
+    api-keys: ${ECOM_API_KEYS:}
+    rate-limit:
+      enabled: ${ECOM_RATE_LIMIT_ENABLED:true}
+  rag:
+    vector-store:
+      provider: pgvector
+    embedding:
+      provider: ${ECOM_RAG_EMBEDDING_PROVIDER:openai}
+      dimensions: ${ECOM_RAG_EMBEDDING_DIMENSIONS:1536}
+      fallback-enabled: ${ECOM_RAG_EMBEDDING_FALLBACK_ENABLED:false}
+    retrieval:
+      mode: ${ECOM_RAG_RETRIEVAL_MODE:hybrid}
+      keyword-weight: ${ECOM_RAG_KEYWORD_WEIGHT:1.0}
+      vector-weight: ${ECOM_RAG_VECTOR_WEIGHT:8.0}
+  mcp:
+    gateway-url: ${ECOM_MCP_GATEWAY_URL:}
+    stdio:
+      enabled: ${ECOM_MCP_STDIO_ENABLED:false}
+      command: ${ECOM_MCP_STDIO_COMMAND:}

@@ -1,0 +1,25 @@
+[
+  {
+    "workflow": "fixed",
+    "userId": "eval-fixed-tablet",
+    "queryText": "recommend three budget tablets for student notes",
+    "expectedStatus": "SUCCESS",
+    "expectedProductIds": ["P011"],
+    "maxLatencyMs": 5000
+  },
+  {
+    "workflow": "planner",
+    "userId": "eval-planner-knowledge",
+    "queryText": "iPad Mini A17 is it suitable for note taking?",
+    "expectedStatus": "SUCCESS",
+    "maxLatencyMs": 5000
+  },
+  {
+    "workflow": "agentic",
+    "userId": "eval-agentic-tools",
+    "queryText": "recommend a tablet and check whether there are discounts",
+    "expectedStatus": "SUCCESS",
+    "minToolCalls": 1,
+    "maxLatencyMs": 8000
+  }
+]

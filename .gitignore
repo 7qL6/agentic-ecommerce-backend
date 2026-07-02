@@ -1,0 +1,22 @@
+target/
+.m2/
+.idea/
+*.iml
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+src/main/resources/application-local.yml
+
+# Runtime data
+data/
+
+# Accidental shell artifacts
+/cd
+/[Help
